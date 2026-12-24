@@ -5,7 +5,9 @@ let pendingPhoto = "";
 let cameraStream = null;
 let soundEnabled = true;
 let audioContext = null;
-let spinSoundIndex = 0;
+let bells;
+let playing;
+let soundRequest = 0;
 
 const setupScreen = document.querySelector("#setup-screen");
 const partyScreen = document.querySelector("#party-screen");
@@ -229,6 +231,7 @@ soundToggle.addEventListener("click", () => {
   saveSession();
   renderSoundToggle();
   if (soundEnabled) prepareAudio();
+  else stopBells();
 });
 
 guestList.addEventListener("click", (event) => {
@@ -262,9 +265,7 @@ pickButton.addEventListener("click", async () => {
   pickResult.setAttribute("aria-live", "off");
   pickResult.setAttribute("aria-busy", "true");
   pickerCaption.textContent = "Le Père Noël mélange les noms…";
-  await prepareAudio();
-  playNotes([659, 784], 0.12);
-  spinSoundIndex = 0;
+  playBells(true);
   const spinDuration = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 500 : 2900;
   const spinStartedAt = performance.now();
   let elapsed = 0;
@@ -273,10 +274,6 @@ pickButton.addEventListener("click", async () => {
     const progress = elapsed / spinDuration;
     const guestOnDisplay = eligibleGuests[Math.floor(Math.random() * eligibleGuests.length)];
     showPickedGuest(guestOnDisplay, "Le sort est en train de tomber…", true);
-    if (spinSoundIndex % 3 === 0) {
-      playNotes([[523, 659, 784, 659, 880, 784][spinSoundIndex % 6]], 0);
-    }
-    spinSoundIndex += 1;
     const delay = 60 + progress ** 3 * 480;
     await new Promise((resolve) => window.setTimeout(resolve, delay));
     elapsed = performance.now() - spinStartedAt;
@@ -293,7 +290,7 @@ pickButton.addEventListener("click", async () => {
   pickResult.removeAttribute("aria-busy");
   pickButton.removeAttribute("aria-label");
   pickerCaption.textContent = "Chaque invité avec des cadeaux a la même chance.";
-  playNotes([784, 988, 1175], 0.12);
+  playBells(false);
   showLastResult(pickedGuest);
   pickButton.focus();
 });
@@ -488,56 +485,60 @@ function getCameraErrorMessage(error) {
 }
 
 async function prepareAudio() {
-  if (!soundEnabled) return false;
-  if (!window.AudioContext) {
-    soundEnabled = false;
-    renderSoundToggle();
-    pickerCaption.textContent = "Le son n'est pas disponible dans ce navigateur.";
-    return false;
-  }
-  if (!audioContext) audioContext = new window.AudioContext();
-  if (audioContext.state === "suspended") {
-    try {
-      await audioContext.resume();
-    } catch (error) {
-      console.error("La lecture du son de Noël a échoué.", error);
-      soundEnabled = false;
-      renderSoundToggle();
-      pickerCaption.textContent = "Le son n'a pas pu être activé. Vous pouvez continuer sans son.";
-      return false;
+  try {
+    if (!audioContext) audioContext = new AudioContext();
+    if (audioContext.state !== "running") await audioContext.resume();
+    if (!bells) {
+      bells = fetch("sleigh-bells.wav")
+        .then(response => {
+          if (!response.ok) throw new Error(response.statusText);
+          return response.arrayBuffer();
+        })
+        .then(bytes => audioContext.decodeAudioData(bytes));
     }
+    return await bells;
+  } catch (error) {
+    bells = null;
+    console.error("Chargement des grelots impossible.", error);
+    pickerCaption.textContent = "Son indisponible. Le tirage peut continuer sans son.";
+    return null;
   }
-  return true;
 }
 
-function playNotes(frequencies, spacing) {
-  if (!soundEnabled || !audioContext || audioContext.state !== "running") return;
-  const startedAt = audioContext.currentTime;
-  frequencies.forEach((frequency, index) => {
-    const oscillator = audioContext.createOscillator();
-    const overtone = audioContext.createOscillator();
-    const volume = audioContext.createGain();
-    const overtoneVolume = audioContext.createGain();
-    const noteStart = startedAt + index * spacing;
-    oscillator.type = "sine";
-    oscillator.frequency.value = frequency;
-    overtone.type = "sine";
-    overtone.frequency.value = frequency * 2.01;
-    volume.gain.setValueAtTime(0.0001, noteStart);
-    volume.gain.exponentialRampToValueAtTime(0.12, noteStart + 0.015);
-    volume.gain.exponentialRampToValueAtTime(0.0001, noteStart + 0.38);
-    overtoneVolume.gain.setValueAtTime(0.0001, noteStart);
-    overtoneVolume.gain.exponentialRampToValueAtTime(0.035, noteStart + 0.015);
-    overtoneVolume.gain.exponentialRampToValueAtTime(0.0001, noteStart + 0.25);
-    oscillator.connect(volume);
-    overtone.connect(overtoneVolume);
-    volume.connect(audioContext.destination);
-    overtoneVolume.connect(audioContext.destination);
-    oscillator.start(noteStart);
-    overtone.start(noteStart);
-    oscillator.stop(noteStart + 0.4);
-    overtone.stop(noteStart + 0.27);
-  });
+function stopBells() {
+  soundRequest++;
+  if (!playing) return;
+  const { source, volume } = playing;
+  const now = audioContext.currentTime;
+  volume.gain.setTargetAtTime(0, now, 0.015);
+  source.stop(now + 0.08);
+  playing = null;
+}
+
+async function playBells(drawing) {
+  stopBells();
+  if (!soundEnabled) return;
+  const request = soundRequest;
+  const buffer = await prepareAudio();
+  if (!buffer || request !== soundRequest) return;
+
+  const source = audioContext.createBufferSource();
+  const volume = audioContext.createGain();
+  source.buffer = buffer;
+  source.connect(volume);
+  volume.connect(audioContext.destination);
+  volume.gain.value = drawing ? 0.55 : 1.6;
+  if (drawing) {
+    source.loop = true;
+    source.loopStart = 0.16;
+    source.loopEnd = 1.72;
+    source.playbackRate.value = 0.85;
+  }
+  playing = { source, volume };
+  source.onended = () => {
+    if (playing?.source === source) playing = null;
+  };
+  source.start(0, drawing ? 0.08 : 0.48);
 }
 
 function renderSoundToggle() {
