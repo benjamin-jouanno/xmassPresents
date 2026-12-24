@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 220">
+  <defs>
+    <g id="pine" fill="none" stroke="currentColor" stroke-linecap="round">
+      <path d="M0 0Q41-18 83-6" stroke-width="1.7"/>
+      <path d="M6-3l11-17M12-5l14-19M19-7l15-18M26-8l17-18M33-9l20-16M40-10l22-13M48-10l22-10M56-10l21-6M64-10l20-2M70-9l18 1
+               M6-3l20 7M14-5l22 10M22-7l22 12M30-8l23 13M38-9l23 13M46-10 69 3M54-10 76 1M63-9 82-2"/>
+    </g>
+    <g id="sprig" fill="#89c899" stroke="#89c899" stroke-width="1.5">
+      <path d="M0 0Q43 8 86-4" fill="none"/>
+      <path d="M10 1Q11-18 33-19Q30-4 10 1M24 3Q41 1 50 21Q30 19 24 3M40 3Q44-17 63-21Q61-5 40 3M57 1Q72 0 84 14Q65 15 57 1M72-1Q84-17 101-10Q94 1 72-1"/>
+    </g>
+    <g id="berries" fill="#ffad75">
+      <circle r="4"/><circle cx="10" cy="-2" r="4.5"/><circle cx="6" cy="8" r="4"/>
+    </g>
+  </defs>
+  <g color="#94d5ac" opacity=".23">
+    <use href="#pine" transform="translate(-16 50) rotate(-17)"/>
+    <use href="#pine" transform="translate(284 50) rotate(-17)"/>
+    <use href="#pine" transform="translate(13 39) rotate(30) scale(.8)"/>
+    <use href="#pine" transform="translate(229 104) rotate(-111)"/>
+    <use href="#pine" transform="translate(218 73) rotate(-55) scale(.68)"/>
+    <use href="#pine" transform="translate(175 158) rotate(128)"/>
+    <use href="#pine" transform="translate(175 -62) rotate(128)"/>
+    <use href="#pine" transform="translate(154 184) rotate(189) scale(.75)"/>
+    <use href="#pine" transform="translate(42 105) rotate(110)"/>
+    <use href="#sprig" transform="translate(97 10) rotate(37)"/>
+    <use href="#sprig" transform="translate(62 148) rotate(-39)"/>
+    <use href="#sprig" transform="translate(276 208) rotate(-143)"/>
+    <use href="#sprig" transform="translate(320 79) rotate(138) scale(.75)"/>
+    <use href="#sprig" transform="translate(20 79) rotate(138) scale(.75)"/>
+    <use href="#berries" x="85" y="46"/>
+    <use href="#berries" x="183" y="116"/>
+    <use href="#berries" x="50" y="186"/>
+  </g>
+</svg>
