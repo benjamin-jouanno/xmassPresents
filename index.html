@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#a72f38">
+    <meta name="description" content="Ajoutez vos invités et tirez au sort qui ouvrira le prochain cadeau.">
+    <title>La fête des cadeaux</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@400;700&family=Nunito+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="styles.css">
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <div class="snowfall" aria-hidden="true"></div>
+    <main class="app-shell">
+      <header class="site-header">
+        <div class="header-art" aria-hidden="true">
+          <span class="art-snow snow-left">✳</span>
+          <svg class="art-wreath" viewBox="0 0 120 120" fill="none">
+            <path d="M60 18C36 18 18 36 18 60s18 42 42 42 42-18 42-42S84 18 60 18Z" stroke="#28634B" stroke-width="8" stroke-dasharray="3 5"/>
+            <path d="m60 22 5 11 12-6-2 13 13 2-9 10 9 9-13 3 2 12-12-5-5 12-5-12-12 5 2-12-13-3 9-9-9-10 13-2-2-13 12 6 5-11Z" fill="#397A54"/>
+            <path d="M44 74c10-3 15-12 15-24 0 12 7 20 18 24-12 1-17 5-18 15-2-10-6-14-15-15Z" fill="#FFE9AB" opacity=".8"/>
+            <circle cx="60" cy="59" r="13" fill="#BD3940"/>
+            <circle cx="60" cy="59" r="8" fill="#D95150"/>
+            <path d="m53 42 7-7 7 7" stroke="#E9CB83" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="36" cy="43" r="4" fill="#E5BC65"/>
+            <circle cx="83" cy="78" r="4" fill="#E5BC65"/>
+          </svg>
+          <span class="art-snow snow-right">✳</span>
+        </div>
+        <p class="eyebrow">Le grand tirage de Noël</p>
+        <h1>La fête des cadeaux</h1>
+        <p class="intro">Les cadeaux sont emballés. Que la magie commence&nbsp;!</p>
+      </header>
+
+      <p id="storage-warning" role="alert" style="color: white" hidden></p>
+      <section id="setup-screen" class="panel setup-panel" aria-labelledby="setup-title">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Avant de faire la fête</p>
+            <h2 id="setup-title">Qui est de la partie&nbsp;?</h2>
+          </div>
+          <span id="guest-count" class="count-pill">0 invité</span>
+        </div>
+
+        <form id="guest-form" class="guest-form">
+          <label class="field guest-name-field">
+            <span>Nom de l'invité</span>
+            <input id="guest-name" name="name" type="text" maxlength="40" placeholder="Par exemple, Camille" autocomplete="off" required>
+          </label>
+          <label class="field present-count-field">
+            <span>Cadeaux</span>
+            <input id="present-count" name="presents" type="number" inputmode="numeric" min="1" max="99" value="1" required>
+          </label>
+          <button class="button button-add" type="submit">
+            <i class="bi bi-person-plus-fill" aria-hidden="true"></i>
+            Ajouter
+          </button>
+          <div class="photo-tools">
+            <button id="camera-button" class="button button-photo" type="button">
+              <i class="bi bi-camera-fill" aria-hidden="true"></i>
+              Prendre une photo
+            </button>
+            <label class="button button-photo photo-upload" for="guest-photo">
+              <i class="bi bi-image" aria-hidden="true"></i>
+              Choisir une photo
+            </label>
+            <input id="guest-photo" class="visually-hidden" type="file" accept="image/*" aria-label="Choisir ou prendre une photo de l'invité">
+            <div id="photo-preview-wrap" class="photo-preview-wrap" hidden>
+              <img id="photo-preview" class="photo-preview" alt="Aperçu de la photo de l'invité">
+              <button id="remove-photo" class="remove-photo" type="button" aria-label="Supprimer la photo">
+                <i class="bi bi-x-lg" aria-hidden="true"></i>
+              </button>
+            </div>
+            <span class="photo-note">Facultatif · la photo reste sur cet appareil.</span>
+          </div>
+        </form>
+
+        <p id="photo-message" class="form-message photo-message" aria-live="polite"></p>
+        <p id="form-message" class="form-message" aria-live="polite"></p>
+        <ul id="guest-list" class="guest-list" aria-label="Liste des invités"></ul>
+
+        <div id="empty-state" class="empty-state">
+          <div class="empty-illustration" aria-hidden="true">
+            <i class="bi bi-gift-fill"></i>
+            <span class="gift-sparkle sparkle-a">✦</span>
+            <span class="gift-sparkle sparkle-b">✧</span>
+          </div>
+          <p>La liste des invités est encore vide.</p>
+          <span>Ajoutez ceux qui apporteront des cadeaux.</span>
+        </div>
+
+        <div class="setup-footer">
+          <p id="setup-summary">Ajoutez au moins un invité pour commencer.</p>
+          <button id="launch-button" class="button button-primary" type="button" disabled>
+            <i class="bi bi-stars" aria-hidden="true"></i>
+            Lancer la fête
+          </button>
+        </div>
+      </section>
+
+      <section id="party-screen" class="panel party-panel" aria-labelledby="party-title" hidden>
+        <div class="section-heading party-heading">
+          <div>
+            <p class="eyebrow">À qui le tour&nbsp;?</p>
+            <h2 id="party-title">Qui ouvrira le prochain cadeau&nbsp;?</h2>
+          </div>
+          <span id="remaining-count" class="count-pill">0 cadeau restant</span>
+        </div>
+
+        <div class="picker-area">
+          <div class="picker-decoration decoration-left" aria-hidden="true"><i class="bi bi-snow"></i></div>
+          <div class="picker-decoration decoration-right" aria-hidden="true"><i class="bi bi-stars"></i></div>
+          <div id="pick-result" class="pick-result" aria-live="polite" aria-atomic="true">
+            <span class="result-gift" aria-hidden="true"><i class="bi bi-gift-fill"></i></span>
+            <span class="result-hint">Le sort n'attend plus que vous…</span>
+          </div>
+          <button id="pick-button" class="pick-button" type="button">
+            <span class="pick-button-icon" aria-hidden="true"><i class="bi bi-stars"></i></span>
+            <span class="pick-button-label">Tirer au sort</span>
+          </button>
+          <p id="picker-caption" class="picker-caption">Chaque invité avec des cadeaux a la même chance.</p>
+        </div>
+
+        <div class="party-bottom">
+          <div>
+            <p class="eyebrow">Invités encore en lice</p>
+            <ul id="party-guest-list" class="party-guest-list" aria-label="Invités et cadeaux restants"></ul>
+          </div>
+          <button id="back-button" class="button button-quiet" type="button">
+            <i class="bi bi-arrow-left" aria-hidden="true"></i>
+            Retour à la liste
+          </button>
+          <button id="sound-toggle" class="button button-quiet sound-toggle" type="button" aria-pressed="true">
+            <i class="bi bi-volume-up-fill" aria-hidden="true"></i>
+            Son : activé
+          </button>
+        </div>
+      </section>
+
+      <footer class="site-footer">
+        <span aria-hidden="true">❄</span>
+        De beaux souvenirs à partager
+        <span aria-hidden="true">❄</span>
+      </footer>
+    </main>
+    <dialog id="camera-dialog" class="camera-dialog" aria-labelledby="camera-title">
+      <div class="camera-header">
+        <div>
+          <p class="eyebrow">Un joli souvenir</p>
+          <h2 id="camera-title">Photo de l'invité</h2>
+        </div>
+        <button id="close-camera" class="remove-photo camera-close" type="button" aria-label="Fermer la caméra">
+          <i class="bi bi-x-lg" aria-hidden="true"></i>
+        </button>
+      </div>
+      <video id="camera-video" class="camera-video" autoplay playsinline muted></video>
+      <p id="camera-message" class="camera-message" aria-live="polite">Placez-vous dans le cadre et souriez !</p>
+      <div class="camera-actions">
+        <button id="capture-photo" class="button button-primary" type="button" disabled>
+          <i class="bi bi-camera-fill" aria-hidden="true"></i>
+          Capturer
+        </button>
+        <button id="cancel-camera" class="button button-quiet" type="button">Annuler</button>
+      </div>
+    </dialog>
+  </body>
+</html>

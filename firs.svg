@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 320">
+  <defs>
+    <g id="fir">
+      <path fill="#582834" d="M-9-56H9V0H-9z"/>
+      <path fill="#104535" d="M0-193Q-29-96-92-39Q0-8 92-39Q29-96 0-193"/>
+      <path fill="#21644e" d="M0-229Q-25-147-73-101Q0-72 73-101Q25-147 0-229"/>
+      <path fill="#358063" d="M0-263Q-20-201-54-165Q0-139 54-165Q20-201 0-263"/>
+      <path fill="#fff8eb" d="M0-263Q-13-223-29-199Q-17-191-8-204Q1-181 10-205Q22-193 29-199Q13-223 0-263M-54-165Q0-150 54-165Q42-147 20-152Q0-138-18-151Q-42-147-54-165M-73-101Q0-84 73-101Q60-81 29-86Q0-70-27-85Q-59-81-73-101M-92-39Q0-21 92-39Q73-18 40-23Q0-6-39-23Q-73-18-92-39"/>
+      <g fill="#ffd47a">
+        <circle cy="-177" r="5"/><circle cx="-24" cy="-121" r="6"/>
+        <circle cx="33" cy="-63" r="6"/><circle cx="-47" cy="-55" r="4"/>
+      </g>
+      <g fill="#ed5351"><circle cx="24" cy="-134" r="6"/><circle cx="-9" cy="-68" r="7"/></g>
+    </g>
+  </defs>
+  <path fill="#ebc4c0" d="M0 266Q116 231 320 320H0"/>
+  <use href="#fir" transform="translate(187 304) scale(.56)"/>
+  <use href="#fir" transform="translate(55 293)"/>
+  <path fill="#fffaef" d="M0 273Q67 265 133 290T320 320H0"/>
+</svg>
