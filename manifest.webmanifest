@@ -1,0 +1,14 @@
+{
+  "name": "La fête des cadeaux",
+  "short_name": "Cadeaux",
+  "lang": "fr",
+  "id": "/",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#a20d28",
+  "theme_color": "#a72f38",
+  "icons": [
+    { "src": "/cadeaux.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
